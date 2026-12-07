@@ -182,3 +182,79 @@ func TestProjectsClient_Add(t *testing.T) {
 		})
 	}
 }
+
+func TestProjectsClient_OrganizationAssociation(t *testing.T) {
+	const organizationID = "org-11111111-2222-4333-8444-555555555555"
+
+	tests := map[string]struct {
+		call            func(ctx context.Context, c *Client) (Project, error)
+		expectedBody    string
+		responseBody    string
+		expected        Project
+		expectedError   string
+		expectedRequest bool
+	}{
+		"it sends the organization_id when associating a project": {
+			call: func(ctx context.Context, c *Client) (Project, error) {
+				return c.ProjectAssociateOrganization(ctx, "prj-1", organizationID)
+			},
+			expectedBody:    `{"project":{"organization_id":"` + organizationID + `"}}`,
+			responseBody:    `{"project": {"id": "prj-1", "name": "my-project", "organization_id": "` + organizationID + `"}}`,
+			expected:        Project{ID: "prj-1", Name: "my-project", OrganizationID: organizationID},
+			expectedRequest: true,
+		},
+		"it sends an empty organization_id when dissociating a project": {
+			call: func(ctx context.Context, c *Client) (Project, error) {
+				return c.ProjectDissociateOrganization(ctx, "prj-1")
+			},
+			expectedBody:    `{"project":{"organization_id":""}}`,
+			responseBody:    `{"project": {"id": "prj-1", "name": "my-project", "organization_id": ""}}`,
+			expected:        Project{ID: "prj-1", Name: "my-project"},
+			expectedRequest: true,
+		},
+		"it does not send any request when associating without organization ID": {
+			call: func(ctx context.Context, c *Client) (Project, error) {
+				return c.ProjectAssociateOrganization(ctx, "prj-1", "")
+			},
+			expectedError: "organization ID is required",
+		},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			requested := false
+			apiServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				requested = true
+				assert.Equal(t, http.MethodPatch, r.Method)
+				assert.Equal(t, "/v1/projects/prj-1", r.URL.Path)
+
+				body, err := io.ReadAll(r.Body)
+				if !assert.NoError(t, err) {
+					return
+				}
+				assert.JSONEq(t, test.expectedBody, string(body))
+
+				w.WriteHeader(http.StatusOK)
+				_, err = w.Write([]byte(test.responseBody))
+				assert.NoError(t, err)
+			}))
+			defer apiServer.Close()
+
+			client, err := New(t.Context(), ClientConfig{
+				APIEndpoint:          apiServer.URL,
+				StaticTokenGenerator: NewStaticTokenGenerator("static-token"),
+			})
+			require.NoError(t, err)
+
+			project, err := test.call(t.Context(), client)
+
+			assert.Equal(t, test.expectedRequest, requested)
+			if test.expectedError != "" {
+				require.ErrorContains(t, err, test.expectedError)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, test.expected, project)
+		})
+	}
+}
