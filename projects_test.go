@@ -186,37 +186,73 @@ func TestProjectsClient_Add(t *testing.T) {
 func TestProjectsClient_OrganizationAssociation(t *testing.T) {
 	const organizationID = "org-11111111-2222-4333-8444-555555555555"
 
+	associate := func(ctx context.Context, c *Client) (Project, error) {
+		return c.ProjectAssociateOrganization(ctx, "prj-1", organizationID)
+	}
+	associateBody := `{"project":{"organization_id":"` + organizationID + `"}}`
+
 	tests := map[string]struct {
 		call            func(ctx context.Context, c *Client) (Project, error)
+		expectedRequest bool
 		expectedBody    string
+		responseStatus  int
 		responseBody    string
 		expected        Project
 		expectedError   string
-		expectedRequest bool
+		expectedStatus  int
 	}{
 		"it sends the organization_id when associating a project": {
-			call: func(ctx context.Context, c *Client) (Project, error) {
-				return c.ProjectAssociateOrganization(ctx, "prj-1", organizationID)
-			},
-			expectedBody:    `{"project":{"organization_id":"` + organizationID + `"}}`,
+			call:            associate,
+			expectedRequest: true,
+			expectedBody:    associateBody,
+			responseStatus:  http.StatusOK,
 			responseBody:    `{"project": {"id": "prj-1", "name": "my-project", "organization_id": "` + organizationID + `"}}`,
 			expected:        Project{ID: "prj-1", Name: "my-project", OrganizationID: organizationID},
-			expectedRequest: true,
 		},
 		"it sends an empty organization_id when dissociating a project": {
 			call: func(ctx context.Context, c *Client) (Project, error) {
 				return c.ProjectDissociateOrganization(ctx, "prj-1")
 			},
+			expectedRequest: true,
 			expectedBody:    `{"project":{"organization_id":""}}`,
+			responseStatus:  http.StatusOK,
 			responseBody:    `{"project": {"id": "prj-1", "name": "my-project", "organization_id": ""}}`,
 			expected:        Project{ID: "prj-1", Name: "my-project"},
-			expectedRequest: true,
 		},
 		"it does not send any request when associating without organization ID": {
 			call: func(ctx context.Context, c *Client) (Project, error) {
 				return c.ProjectAssociateOrganization(ctx, "prj-1", "")
 			},
 			expectedError: "organization ID is required",
+		},
+		"it returns the API error when the user cannot manage the projects of the organization": {
+			call:            associate,
+			expectedRequest: true,
+			expectedBody:    associateBody,
+			responseStatus:  http.StatusForbidden,
+			responseBody:    `{"error":"you are not allowed to manage projects in this organization"}`,
+			expectedError:   "you are not allowed to manage projects in this organization",
+			expectedStatus:  http.StatusForbidden,
+		},
+		"it returns the API error when the project is not found": {
+			call:            associate,
+			expectedRequest: true,
+			expectedBody:    associateBody,
+			responseStatus:  http.StatusNotFound,
+			responseBody:    `{"error":"project not found"}`,
+			expectedError:   "project not found",
+			expectedStatus:  http.StatusNotFound,
+		},
+		"it returns the validation errors when the organization change is invalid": {
+			call: func(ctx context.Context, c *Client) (Project, error) {
+				return c.ProjectDissociateOrganization(ctx, "prj-1")
+			},
+			expectedRequest: true,
+			expectedBody:    `{"project":{"organization_id":""}}`,
+			responseStatus:  http.StatusUnprocessableEntity,
+			responseBody:    `{"errors":{"organization_id":["cannot be moved directly from one organization to another"]}}`,
+			expectedError:   "organization_id → cannot be moved directly from one organization to another",
+			expectedStatus:  http.StatusUnprocessableEntity,
 		},
 	}
 
@@ -234,7 +270,7 @@ func TestProjectsClient_OrganizationAssociation(t *testing.T) {
 				}
 				assert.JSONEq(t, test.expectedBody, string(body))
 
-				w.WriteHeader(http.StatusOK)
+				w.WriteHeader(test.responseStatus)
 				_, err = w.Write([]byte(test.responseBody))
 				assert.NoError(t, err)
 			}))
@@ -250,7 +286,16 @@ func TestProjectsClient_OrganizationAssociation(t *testing.T) {
 
 			assert.Equal(t, test.expectedRequest, requested)
 			if test.expectedError != "" {
+				assert.Equal(t, Project{}, project)
 				require.ErrorContains(t, err, test.expectedError)
+				if test.expectedStatus == 0 {
+					return
+				}
+
+				require.ErrorContains(t, err, "update project organization")
+				var requestFailedErr *httpclient.RequestFailedError
+				require.ErrorAs(t, err, &requestFailedErr)
+				assert.Equal(t, test.expectedStatus, requestFailedErr.Code)
 				return
 			}
 			require.NoError(t, err)
