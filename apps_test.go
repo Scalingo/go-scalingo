@@ -314,6 +314,20 @@ func TestAppsClient_List(t *testing.T) {
 	}
 }
 
+func TestAppsClient_Show_ProjectOrganization(t *testing.T) {
+	client, cleanup := newTestClient(t, appsTestRequest{
+		expectedEndpoint: "/v1/apps/my-app",
+		expectedMethod:   http.MethodGet,
+		response:         json.RawMessage(`{"app":{"id":"app-1","name":"my-app","project":{"id":"prj-1","name":"front","organization_id":"org-1"}}}`),
+		responseStatus:   http.StatusOK,
+	})
+	defer cleanup()
+
+	app, err := client.AppsShow(t.Context(), "my-app")
+	require.NoError(t, err)
+	assert.Equal(t, "org-1", app.Project.OrganizationID)
+}
+
 type appsTestRequest struct {
 	expectedEndpoint string
 	expectedMethod   string
