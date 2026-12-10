@@ -2,7 +2,7 @@
 
 ## To Be Released
 
-* feat(collaborators): add `CollaboratorCandidatesList` method, `UserID` field to `CollaboratorAddParams` and `OrganizationID` to the project of an app, to add organization members as collaborators
+* feat(collaborators): add organization members as collaborators
 
 ## 11.11.0
 
