@@ -314,7 +314,7 @@ func TestAppsClient_List(t *testing.T) {
 	}
 }
 
-func TestAppsClient_Show_ProjectOrganization(t *testing.T) {
+func TestAppsClient_Show(t *testing.T) {
 	client, cleanup := newTestClient(t, appsTestRequest{
 		expectedEndpoint: "/v1/apps/my-app",
 		expectedMethod:   http.MethodGet,
