@@ -2,6 +2,8 @@
 
 ## To Be Released
 
+* feat(tokens): add `TokenRevoke` method to revoke a token
+
 ## 11.13.0
 
 * feat(collaborators): add organization members as collaborators
