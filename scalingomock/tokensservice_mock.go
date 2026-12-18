@@ -80,6 +80,20 @@ func (mr *MockTokensServiceMockRecorder) TokenExchange(ctx, token any) *gomock.C
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TokenExchange", reflect.TypeOf((*MockTokensService)(nil).TokenExchange), ctx, token)
 }
 
+// TokenRevoke mocks base method.
+func (m *MockTokensService) TokenRevoke(ctx context.Context, id string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "TokenRevoke", ctx, id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// TokenRevoke indicates an expected call of TokenRevoke.
+func (mr *MockTokensServiceMockRecorder) TokenRevoke(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TokenRevoke", reflect.TypeOf((*MockTokensService)(nil).TokenRevoke), ctx, id)
+}
+
 // TokenShow mocks base method.
 func (m *MockTokensService) TokenShow(ctx context.Context, id int) (scalingo.Token, error) {
 	m.ctrl.T.Helper()

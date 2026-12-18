@@ -16,6 +16,7 @@ type TokensService interface {
 	TokenExchange(ctx context.Context, token string) (string, error)
 	TokenShow(ctx context.Context, id int) (Token, error)
 	TokenDelete(ctx context.Context, id string) error
+	TokenRevoke(ctx context.Context, id string) error
 }
 
 var _ TokensService = (*Client)(nil)
@@ -31,11 +32,12 @@ func IsOTPRequired(err error) bool {
 }
 
 type Token struct {
-	ID         string    `json:"id"`
-	Name       string    `json:"name"`
-	CreatedAt  time.Time `json:"created_at"`
-	LastUsedAt time.Time `json:"last_used_at"`
-	Token      string    `json:"token"`
+	ID         string     `json:"id"`
+	Name       string     `json:"name"`
+	CreatedAt  time.Time  `json:"created_at"`
+	LastUsedAt time.Time  `json:"last_used_at"`
+	RevokedAt  *time.Time `json:"revoked_at,omitempty"`
+	Token      string     `json:"token"`
 }
 
 type LoginParams struct {
@@ -143,6 +145,19 @@ func (c *Client) TokenDelete(ctx context.Context, id string) error {
 	err := c.AuthAPI().ResourceDelete(ctx, "tokens", id)
 	if err != nil {
 		return errors.Wrap(ctx, err, "delete token")
+	}
+	return nil
+}
+
+func (c *Client) TokenRevoke(ctx context.Context, id string) error {
+	req := &httpclient.APIRequest{
+		Method:   http.MethodPatch,
+		Endpoint: "/tokens/" + id + "/revoke",
+		Expected: httpclient.Statuses{http.StatusNoContent},
+	}
+	err := c.AuthAPI().DoRequest(ctx, req, nil)
+	if err != nil {
+		return errors.Wrap(ctx, err, "revoke token")
 	}
 	return nil
 }
