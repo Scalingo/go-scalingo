@@ -1,9 +1,11 @@
 package scalingo
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -90,6 +92,41 @@ func TestTokensClient_TokenRevoke(t *testing.T) {
 				require.ErrorContains(t, err, test.expectedError)
 			} else {
 				require.NoError(t, err)
+			}
+		})
+	}
+}
+
+func TestToken_UnmarshalJSON_RevokedAt(t *testing.T) {
+	revokedAt := time.Date(2026, 12, 18, 10, 0, 0, 0, time.UTC)
+
+	tests := map[string]struct {
+		json              string
+		expectedRevokedAt *time.Time
+	}{
+		"it should parse the revocation date": {
+			json:              `{"id": "token-id", "revoked_at": "2026-12-18T10:00:00Z"}`,
+			expectedRevokedAt: &revokedAt,
+		},
+		"it should leave the revocation date nil when absent": {
+			json: `{"id": "token-id"}`,
+		},
+		"it should leave the revocation date nil when null": {
+			json: `{"id": "token-id", "revoked_at": null}`,
+		},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			var token Token
+			err := json.Unmarshal([]byte(test.json), &token)
+			require.NoError(t, err)
+
+			if test.expectedRevokedAt == nil {
+				assert.Nil(t, token.RevokedAt)
+			} else {
+				require.NotNil(t, token.RevokedAt)
+				assert.True(t, test.expectedRevokedAt.Equal(*token.RevokedAt))
 			}
 		})
 	}
