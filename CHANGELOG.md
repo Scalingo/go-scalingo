@@ -3,6 +3,7 @@
 ## To Be Released
 
 * feat(events): add `revoke_token` event type (`EventRevokeToken`)
+* feat(databases): add `DatabaseResetDefaultPassword`
 
 ## 11.13.0
 
