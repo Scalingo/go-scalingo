@@ -231,6 +231,14 @@ var eventsSpecializeCases = map[string]struct {
 		DetailedEventName:   "*scalingo.EventRedisToValkeyMigrationCompletedType",
 		DetailedEventString: "Redis to Valkey migration completed from plan redis-business-1024 to valkey-business-1024",
 	},
+	"test revoke token event": {
+		Event: &Event{
+			Type:        EventRevokeToken,
+			RawTypeData: json.RawMessage([]byte(`{"token_name":"my-api-token","token_id":"token-123"}`)),
+		},
+		DetailedEventName:   "*scalingo.EventRevokeTokenType",
+		DetailedEventString: "Token my-api-token revoked",
+	},
 }
 
 func TestEvent_Specialize(t *testing.T) {
@@ -329,5 +337,26 @@ func TestEventDatabaseContinuousBackupTypeData(t *testing.T) {
 	}
 	if detailedEvent.TypeData.UnrecoverableDurationSeconds != 240 {
 		t.Errorf("expected unrecoverable_duration_seconds to be parsed, got %d", detailedEvent.TypeData.UnrecoverableDurationSeconds)
+	}
+}
+
+func TestEventRevokeTokenTypeData(t *testing.T) {
+	event := &Event{
+		Type:        EventRevokeToken,
+		RawTypeData: json.RawMessage([]byte(`{"token_name":"my-api-token","token_id":"token-123"}`)),
+	}
+
+	specializedEvent := event.Specialize()
+
+	detailedEvent, ok := specializedEvent.(*EventRevokeTokenType)
+	if !ok {
+		t.Fatalf("expected *EventRevokeTokenType, got %T", specializedEvent)
+	}
+
+	if detailedEvent.TypeData.TokenName != "my-api-token" {
+		t.Errorf("unexpected token name: %q", detailedEvent.TypeData.TokenName)
+	}
+	if detailedEvent.TypeData.TokenID != "token-123" {
+		t.Errorf("unexpected token ID: %q", detailedEvent.TypeData.TokenID)
 	}
 }
