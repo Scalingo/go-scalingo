@@ -2,6 +2,8 @@
 
 ## To Be Released
 
+* feat(events): add `revoke_token` event type (`EventRevokeToken`)
+
 ## 11.13.0
 
 * feat(collaborators): add organization members as collaborators
