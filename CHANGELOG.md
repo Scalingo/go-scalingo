@@ -3,6 +3,7 @@
 ## To Be Released
 
 * feat(events): add `revoke_token` event type (`EventRevokeToken`)
+* feat(events): add `NewTokenID` to `regenerate_token` event type data
 
 ## 11.13.0
 
