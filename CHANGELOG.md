@@ -2,6 +2,8 @@
 
 ## To Be Released
 
+## 11.14.0
+
 * feat(events): support `database_default_password_reset`
 * feat(events): add `revoke_token` event type (`EventRevokeToken`)
 * feat(events): add `NewTokenID` to `regenerate_token` event type data
