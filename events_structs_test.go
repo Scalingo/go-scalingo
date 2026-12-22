@@ -223,6 +223,14 @@ var eventsSpecializeCases = map[string]struct {
 		DetailedEventName:   "*scalingo.EventMissedDatabaseMaintenanceType",
 		DetailedEventString: "The maintenance (ID: maintenance-123) affecting the my-database database has been postponed to a later window",
 	},
+	"default database password reset": {
+		Event: &Event{
+			Type:        EventDatabaseDefaultPasswordReset,
+			RawTypeData: json.RawMessage([]byte(`{"addon_id":"ad-123","addon_name":"PostgreSQL","database_id":"db-123"}`)),
+		},
+		DetailedEventName:   "*scalingo.EventDatabaseDefaultPasswordResetType",
+		DetailedEventString: "Default password reset for PostgreSQL database db-123",
+	},
 	"test completed Redis to Valkey migration": {
 		Event: &Event{
 			Type:        EventRedisToValkeyMigrationCompleted,
