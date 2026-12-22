@@ -360,3 +360,42 @@ func TestEventRevokeTokenTypeData(t *testing.T) {
 		t.Errorf("unexpected token ID: %q", detailedEvent.TypeData.TokenID)
 	}
 }
+
+func TestEventRegenerateTokenTypeData(t *testing.T) {
+	cases := map[string]struct {
+		rawTypeData        string
+		expectedNewTokenID string
+	}{
+		"with the new token ID": {
+			rawTypeData:        `{"token_name":"my-api-token","token_id":"token-123","new_token_id":"token-456"}`,
+			expectedNewTokenID: "token-456",
+		},
+		"without the new token ID": {
+			rawTypeData:        `{"token_name":"my-api-token","token_id":"token-123"}`,
+			expectedNewTokenID: "",
+		},
+	}
+
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			event := &Event{
+				Type:        EventRegenerateToken,
+				RawTypeData: json.RawMessage([]byte(c.rawTypeData)),
+			}
+
+			specializedEvent := event.Specialize()
+
+			detailedEvent, ok := specializedEvent.(*EventRegenerateTokenType)
+			if !ok {
+				t.Fatalf("expected *EventRegenerateTokenType, got %T", specializedEvent)
+			}
+
+			if detailedEvent.TypeData.TokenID != "token-123" {
+				t.Errorf("unexpected token ID: %q", detailedEvent.TypeData.TokenID)
+			}
+			if detailedEvent.TypeData.NewTokenID != c.expectedNewTokenID {
+				t.Errorf("unexpected new token ID: %q", detailedEvent.TypeData.NewTokenID)
+			}
+		})
+	}
+}
