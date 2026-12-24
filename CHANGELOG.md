@@ -2,6 +2,11 @@
 
 ## To Be Released
 
+* feat(deployments): support deploying uploaded archives with `DeploymentsCreateParams.SourceID`
+* feat(sources)!: replace `Source.DownloadURL` with `Source.ID` for deployments and expose `Source.ExpiredAt`
+* fix(sources): surface API messages for expired sources
+* fix(http): use the API error message for 503 responses when available
+
 ## 11.14.0
 
 * feat(events): support `database_default_password_reset`
