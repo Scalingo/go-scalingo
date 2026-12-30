@@ -226,7 +226,7 @@ var eventsSpecializeCases = map[string]struct {
 	"default database password reset": {
 		Event: &Event{
 			Type:        EventDatabaseDefaultPasswordReset,
-			RawTypeData: json.RawMessage([]byte(`{"addon_id":"ad-123","addon_name":"PostgreSQL","database_id":"db-123","resource_id":"sample_8664"}`)),
+			RawTypeData: json.RawMessage([]byte(`{"addon_id":"ad-123","addon_name":"PostgreSQL","resource_id":"sample_8664"}`)),
 		},
 		DetailedEventName:   "*scalingo.EventDatabaseDefaultPasswordResetType",
 		DetailedEventString: "Default password reset for PostgreSQL database sample_8664",
