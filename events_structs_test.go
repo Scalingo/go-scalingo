@@ -142,6 +142,22 @@ var eventsSpecializeCases = map[string]struct {
 		DetailedEventName:   "*scalingo.EventDeleteProjectType",
 		DetailedEventString: "The project 'proj-123' has been deleted",
 	},
+	"backup download link issued with source IP": {
+		Event: &Event{
+			Type:        EventDatabaseBackupDownloadLinkIssued,
+			RawTypeData: json.RawMessage(`{"backup_id":"backup-123","resource_id":"my-database","remote_ip":"192.0.2.42"}`),
+		},
+		DetailedEventName:   "*scalingo.EventDatabaseBackupDownloadLinkIssuedType",
+		DetailedEventString: "Download link issued for backup backup-123 of database my-database from 192.0.2.42",
+	},
+	"backup download link issued without source IP": {
+		Event: &Event{
+			Type:        EventDatabaseBackupDownloadLinkIssued,
+			RawTypeData: json.RawMessage(`{"backup_id":"backup-123","resource_id":"my-database"}`),
+		},
+		DetailedEventName:   "*scalingo.EventDatabaseBackupDownloadLinkIssuedType",
+		DetailedEventString: "Download link issued for backup backup-123 of database my-database",
+	},
 	"test backup succeeded with automated method": {
 		Event: &Event{
 			Type:        EventDatabaseBackupSucceeded,
