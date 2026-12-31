@@ -271,6 +271,7 @@ func (ev *EventDatabaseBackupDownloadLinkIssuedType) String() string {
 	if data.RemoteIP != "" {
 		message += " from " + data.RemoteIP
 	}
+
 	return message
 }
 
