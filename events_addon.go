@@ -267,10 +267,12 @@ type EventDatabaseBackupDownloadLinkIssuedType struct {
 
 func (ev *EventDatabaseBackupDownloadLinkIssuedType) String() string {
 	data := ev.TypeData
-	message := fmt.Sprintf(
-		"Download link issued for backup %s of addon '%s' (%s)",
-		data.BackupID, data.AddonName, data.ResourceID,
-	)
+	database := "database " + data.ResourceID
+	if data.AddonName != "" {
+		database = fmt.Sprintf("addon '%s' (%s)", data.AddonName, data.ResourceID)
+	}
+
+	message := fmt.Sprintf("Download link issued for backup %s of %s", data.BackupID, database)
 	if data.RemoteIP != "" {
 		message += " from " + data.RemoteIP
 	}
