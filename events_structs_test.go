@@ -5,7 +5,37 @@ import (
 	"fmt"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/require"
 )
+
+func TestDatabaseBackupRestoreRequestedDecoding(t *testing.T) {
+	const fixture = `{
+		"type": "database_backup_restore_requested",
+		"user": {"username": "alice", "email": "alice@example.com"},
+		"created_at": "2026-12-30T10:00:00Z",
+		"type_data": {
+			"addon_name": "PostgreSQL",
+			"addon_uuid": "addon-123",
+			"resource_id": "db-456",
+			"backup_id": "backup-789",
+			"remote_ip": "192.0.2.1"
+		}
+	}`
+	var event Event
+	require.NoError(t, json.Unmarshal([]byte(fixture), &event))
+	restore, ok := event.Specialize().(*EventDatabaseBackupRestoreRequestedType)
+	require.True(t, ok)
+	require.Equal(t, "alice (alice@example.com)", restore.Who())
+	require.Equal(t, time.Date(2026, 12, 30, 10, 0, 0, 0, time.UTC), restore.CreatedAt)
+	require.Equal(t, EventDatabaseBackupRestoreRequestedTypeData{
+		AddonName:             "PostgreSQL",
+		AddonUUID:             "addon-123",
+		ResourceID:            "db-456",
+		BackupID:              "backup-789",
+		EventSecurityTypeData: EventSecurityTypeData{RemoteIP: "192.0.2.1"},
+	}, restore.TypeData)
+}
 
 var eventsSpecializeCases = map[string]struct {
 	Event *Event
@@ -141,6 +171,22 @@ var eventsSpecializeCases = map[string]struct {
 		},
 		DetailedEventName:   "*scalingo.EventDeleteProjectType",
 		DetailedEventString: "The project 'proj-123' has been deleted",
+	},
+	"backup restore requested with remote IP": {
+		Event: &Event{
+			Type:        EventDatabaseBackupRestoreRequested,
+			RawTypeData: json.RawMessage(`{"resource_id":"db-456","backup_id":"backup-789","remote_ip":"192.0.2.1"}`),
+		},
+		DetailedEventName:   "*scalingo.EventDatabaseBackupRestoreRequestedType",
+		DetailedEventString: "Restore requested for database db-456 using backup backup-789 from 192.0.2.1",
+	},
+	"backup restore requested without remote IP": {
+		Event: &Event{
+			Type:        EventDatabaseBackupRestoreRequested,
+			RawTypeData: json.RawMessage(`{"resource_id":"db-456","backup_id":"backup-789"}`),
+		},
+		DetailedEventName:   "*scalingo.EventDatabaseBackupRestoreRequestedType",
+		DetailedEventString: "Restore requested for database db-456 using backup backup-789",
 	},
 	"test backup succeeded with automated method": {
 		Event: &Event{
