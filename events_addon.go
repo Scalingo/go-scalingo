@@ -233,7 +233,12 @@ type EventDatabaseBackupRestoreRequestedTypeData struct {
 
 func (ev *EventDatabaseBackupRestoreRequestedType) String() string {
 	data := ev.TypeData
-	message := fmt.Sprintf("Restore requested for database %s using backup %s", data.ResourceID, data.BackupID)
+	database := "database " + data.ResourceID
+	if data.AddonName != "" {
+		database = data.AddonName + " " + database
+	}
+
+	message := fmt.Sprintf("Restore requested for %s using backup %s", database, data.BackupID)
 	if data.RemoteIP != "" {
 		message += " from " + data.RemoteIP
 	}

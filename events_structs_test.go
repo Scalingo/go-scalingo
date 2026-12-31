@@ -172,7 +172,23 @@ var eventsSpecializeCases = map[string]struct {
 		DetailedEventName:   "*scalingo.EventDeleteProjectType",
 		DetailedEventString: "The project 'proj-123' has been deleted",
 	},
-	"backup restore requested with remote IP": {
+	"backup restore requested with addon name and remote IP": {
+		Event: &Event{
+			Type:        EventDatabaseBackupRestoreRequested,
+			RawTypeData: json.RawMessage(`{"addon_name":"PostgreSQL","resource_id":"db-456","backup_id":"backup-789","remote_ip":"192.0.2.1"}`),
+		},
+		DetailedEventName:   "*scalingo.EventDatabaseBackupRestoreRequestedType",
+		DetailedEventString: "Restore requested for PostgreSQL database db-456 using backup backup-789 from 192.0.2.1",
+	},
+	"backup restore requested with addon name only": {
+		Event: &Event{
+			Type:        EventDatabaseBackupRestoreRequested,
+			RawTypeData: json.RawMessage(`{"addon_name":"PostgreSQL","resource_id":"db-456","backup_id":"backup-789"}`),
+		},
+		DetailedEventName:   "*scalingo.EventDatabaseBackupRestoreRequestedType",
+		DetailedEventString: "Restore requested for PostgreSQL database db-456 using backup backup-789",
+	},
+	"backup restore requested with remote IP only": {
 		Event: &Event{
 			Type:        EventDatabaseBackupRestoreRequested,
 			RawTypeData: json.RawMessage(`{"resource_id":"db-456","backup_id":"backup-789","remote_ip":"192.0.2.1"}`),
@@ -180,7 +196,7 @@ var eventsSpecializeCases = map[string]struct {
 		DetailedEventName:   "*scalingo.EventDatabaseBackupRestoreRequestedType",
 		DetailedEventString: "Restore requested for database db-456 using backup backup-789 from 192.0.2.1",
 	},
-	"backup restore requested without remote IP": {
+	"backup restore requested without addon name or remote IP": {
 		Event: &Event{
 			Type:        EventDatabaseBackupRestoreRequested,
 			RawTypeData: json.RawMessage(`{"resource_id":"db-456","backup_id":"backup-789"}`),
