@@ -145,18 +145,18 @@ var eventsSpecializeCases = map[string]struct {
 	"backup download link issued with source IP": {
 		Event: &Event{
 			Type:        EventDatabaseBackupDownloadLinkIssued,
-			RawTypeData: json.RawMessage(`{"backup_id":"backup-123","resource_id":"my-database","remote_ip":"192.0.2.42"}`),
+			RawTypeData: json.RawMessage(`{"backup_id":"backup-123","addon_name":"PostgreSQL","resource_id":"my-database","remote_ip":"192.0.2.42"}`),
 		},
 		DetailedEventName:   "*scalingo.EventDatabaseBackupDownloadLinkIssuedType",
-		DetailedEventString: "Download link issued for backup backup-123 of database my-database from 192.0.2.42",
+		DetailedEventString: "Download link issued for backup backup-123 of addon 'PostgreSQL' (my-database) from 192.0.2.42",
 	},
 	"backup download link issued without source IP": {
 		Event: &Event{
 			Type:        EventDatabaseBackupDownloadLinkIssued,
-			RawTypeData: json.RawMessage(`{"backup_id":"backup-123","resource_id":"my-database"}`),
+			RawTypeData: json.RawMessage(`{"backup_id":"backup-123","addon_name":"PostgreSQL","resource_id":"my-database"}`),
 		},
 		DetailedEventName:   "*scalingo.EventDatabaseBackupDownloadLinkIssuedType",
-		DetailedEventString: "Download link issued for backup backup-123 of database my-database",
+		DetailedEventString: "Download link issued for backup backup-123 of addon 'PostgreSQL' (my-database)",
 	},
 	"test backup succeeded with automated method": {
 		Event: &Event{
