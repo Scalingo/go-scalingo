@@ -279,11 +279,12 @@ func (ev *EventDatabaseBackupDownloadLinkIssuedType) String() string {
 }
 
 type EventDatabaseBackupDownloadLinkIssuedTypeData struct {
+	EventSecurityTypeData
+
 	AddonUUID  string `json:"addon_uuid"`
 	AddonName  string `json:"addon_name"`
 	ResourceID string `json:"resource_id"`
 	BackupID   string `json:"backup_id"`
-	RemoteIP   string `json:"remote_ip,omitempty"`
 }
 
 // ContinuousBackupStatus is the public status of a database continuous backup
