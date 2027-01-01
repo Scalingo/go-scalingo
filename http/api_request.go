@@ -123,7 +123,7 @@ func (c *client) Do(ctx context.Context, req *APIRequest) (*http.Response, error
 	now := time.Now()
 	res, err := c.doRequest(req.HTTPRequest)
 	if err != nil {
-		return nil, fmt.Errorf("query %s: %v", req.HTTPRequest.Host, err)
+		return nil, fmt.Errorf("query %s: %w", req.HTTPRequest.Host, err)
 	}
 	debug.Printf(pkgio.Indent("Request ID: %v", 6), res.Header.Get("X-Request-Id"))
 	debug.Printf(pkgio.Indent("Duration: %v", 6), time.Since(now))
